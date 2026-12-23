@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "BookmarkItem": {
+      "title": "BookmarkItem",
+      "description": "A user-bookmarked disease/symptom guide or drug record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Catalog ID of the drug or condition."
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["DRUG", "CONDITION"],
+          "description": "Whether the bookmark refers to a drug or a condition."
+        },
+        "titleFa": {
+          "type": "string",
+          "description": "Persian display title."
+        },
+        "subtitleLatin": {
+          "type": "string",
+          "description": "Latin scientific name for drugs or body system for conditions."
+        },
+        "categoryFa": {
+          "type": "string",
+          "description": "Persian category label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "targetId", "itemType", "titleFa", "subtitleLatin", "categoryFa", "createdAt"]
+    },
+    "MedicationReminder": {
+      "title": "MedicationReminder",
+      "description": "A scheduled medication intake reminder synced to the user account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "drugNameFa": {
+          "type": "string",
+          "description": "Persian medication name."
+        },
+        "latinName": {
+          "type": "string",
+          "description": "Latin scientific medication name."
+        },
+        "dosageNote": {
+          "type": "string",
+          "description": "Dosage instruction note."
+        },
+        "hour": {
+          "type": "integer",
+          "description": "Reminder hour (0-23)."
+        },
+        "minute": {
+          "type": "integer",
+          "description": "Reminder minute (0-59)."
+        },
+        "frequencyLabel": {
+          "type": "string",
+          "description": "Frequency label in Persian."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the reminder is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "drugNameFa", "latinName", "dosageNote", "hour", "minute", "frequencyLabel", "enabled", "createdAt", "updatedAt"]
+    },
+    "SymptomLog": {
+      "title": "SymptomLog",
+      "description": "A saved AI symptom triage summary.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "symptomsSummary": {
+          "type": "string",
+          "description": "User-described symptoms text."
+        },
+        "urgencyLevel": {
+          "type": "string",
+          "enum": ["ROUTINE", "SOON", "URGENT"],
+          "description": "Structured triage urgency enum."
+        },
+        "urgencyLabelFa": {
+          "type": "string",
+          "description": "Persian urgency guidance label."
+        },
+        "possibleCauses": {
+          "type": "array",
+          "description": "List of probable educational causes (max 10)."
+        },
+        "redFlags": {
+          "type": "array",
+          "description": "List of warning signs requiring immediate medical attention (max 10)."
+        },
+        "recommendedSpecialist": {
+          "type": "string",
+          "description": "Recommended physician specialty in Persian."
+        },
+        "selfCareAdvice": {
+          "type": "string",
+          "description": "General supportive care notes in Persian."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "symptomsSummary", "urgencyLevel", "urgencyLabelFa", "possibleCauses", "redFlags", "recommendedSpecialist", "selfCareAdvice", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkItem" },
+      "description": "User-scoped bookmarked drugs and conditions."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/MedicationReminder" },
+      "description": "User-scoped medication reminders."
+    },
+    "/users/{userId}/symptomLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SymptomLog" },
+      "description": "User-scoped saved AI symptom triage analyses."
+    }
+  }
+}

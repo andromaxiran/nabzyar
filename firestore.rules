@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBookmark(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 100 &&
+             data.itemType in ['DRUG', 'CONDITION'] &&
+             data.titleFa is string && data.titleFa.size() >= 1 && data.titleFa.size() <= 120 &&
+             data.subtitleLatin is string && data.subtitleLatin.size() <= 120 &&
+             data.categoryFa is string && data.categoryFa.size() >= 1 && data.categoryFa.size() <= 60 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidReminder(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.drugNameFa is string && data.drugNameFa.size() >= 1 && data.drugNameFa.size() <= 100 &&
+             data.latinName is string && data.latinName.size() <= 100 &&
+             data.dosageNote is string && data.dosageNote.size() >= 1 && data.dosageNote.size() <= 120 &&
+             data.hour is int && data.hour >= 0 && data.hour <= 23 &&
+             data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+             data.frequencyLabel is string && data.frequencyLabel.size() >= 1 && data.frequencyLabel.size() <= 60 &&
+             data.enabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSymptomLog(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.symptomsSummary is string && data.symptomsSummary.size() >= 1 && data.symptomsSummary.size() <= 600 &&
+             data.urgencyLevel in ['ROUTINE', 'SOON', 'URGENT'] &&
+             data.urgencyLabelFa is string && data.urgencyLabelFa.size() >= 1 && data.urgencyLabelFa.size() <= 80 &&
+             data.possibleCauses is list && data.possibleCauses.size() <= 10 &&
+             (data.possibleCauses.size() == 0 || data.possibleCauses[0] is string) &&
+             data.redFlags is list && data.redFlags.size() <= 10 &&
+             (data.redFlags.size() == 0 || data.redFlags[0] is string) &&
+             data.recommendedSpecialist is string && data.recommendedSpecialist.size() >= 1 && data.recommendedSpecialist.size() <= 100 &&
+             data.selfCareAdvice is string && data.selfCareAdvice.size() <= 800 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(bookmarkId) &&
+                         incoming().keys().hasAll(['userId', 'targetId', 'itemType', 'titleFa', 'subtitleLatin', 'categoryFa', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'targetId', 'itemType', 'titleFa', 'subtitleLatin', 'categoryFa', 'createdAt']) &&
+                         isValidBookmark(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(bookmarkId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         incoming().keys().hasAll(['userId', 'drugNameFa', 'latinName', 'dosageNote', 'hour', 'minute', 'frequencyLabel', 'enabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'drugNameFa', 'latinName', 'dosageNote', 'hour', 'minute', 'frequencyLabel', 'enabled', 'createdAt', 'updatedAt']) &&
+                         isValidReminder(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         isValidReminder(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['drugNameFa', 'latinName', 'dosageNote', 'hour', 'minute', 'frequencyLabel', 'enabled', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+
+      match /symptomLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'symptomsSummary', 'urgencyLevel', 'urgencyLabelFa', 'possibleCauses', 'redFlags', 'recommendedSpecialist', 'selfCareAdvice', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'symptomsSummary', 'urgencyLevel', 'urgencyLabelFa', 'possibleCauses', 'redFlags', 'recommendedSpecialist', 'selfCareAdvice', 'createdAt']) &&
+                         isValidSymptomLog(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

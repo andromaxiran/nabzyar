@@ -1,0 +1,6 @@
+{
+  "name": "نبض‌یار",
+  "description": "اپلیکیشن بررسی علایم بیماری‌ها، بانک اطلاعات داروها و تداخلات، دستیار هوشمند پزشکی و یادآور مصرف دارو",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,60 @@
+<resources>
+    <string name="app_name">نبض‌یار</string>
+    <string name="app_tagline">مرجع علایم بیماری‌ها، بانک داروها و یادآور درمان</string>
+    <string name="medical_disclaimer_short">اطلاعات این برنامه صرفاً جنبه آموزشی دارد و جایگزین ویزیت یا نسخه پزشک نیست.</string>
+    <string name="medical_disclaimer_emergency">در صورت بروز علایم شدید مانند درد قفسه سینه، تنگی نفس ناگهانی یا کاهش هوشیاری، فوراً با اورژانس (۱۱۵) تماس بگیرید.</string>
+
+    <string name="auth_welcome_title">به نبض‌یار خوش آمدید</string>
+    <string name="auth_welcome_subtitle">بررسی علایم بیماری‌ها، بانک کامل داروها و تداخلات با نام علمی، دستیار هوشمند پزشکی و یادآور مصرف دارو در یک جا</string>
+    <string name="auth_sign_in_google">ورود با حساب گوگل</string>
+    <string name="auth_sync_note">برای همگام‌سازی امن نشان‌شده‌ها، یادآورهای دارو و سوابق بررسی علایم وارد حساب گوگل خود شوید.</string>
+    <string name="auth_sign_out">خروج از حساب</string>
+    <string name="auth_cancelled">ورود لغو شد. برای ادامه حساب گوگل خود را انتخاب کنید.</string>
+
+    <string name="nav_symptoms">علایم</string>
+    <string name="nav_drugs">داروها</string>
+    <string name="nav_assistant">دستیار هوشمند</string>
+    <string name="nav_saved">نشان و یادآور</string>
+
+    <string name="search_symptoms_hint">جستجوی بیماری یا علامت (مثلاً تب، سردرد، سرفه...)</string>
+    <string name="search_drugs_hint">جستجوی نام فارسی یا لاتین دارو (مثلاً استامینوفن، Metformin...)</string>
+    <string name="all_categories">همه</string>
+
+    <string name="section_common_symptoms">علایم شایع</string>
+    <string name="section_possible_causes">علل احتمالی</string>
+    <string name="section_self_care">مراقبت‌های اولیه</string>
+    <string name="section_red_flags">علایم هشدار — مراجعه فوری به پزشک</string>
+    <string name="section_specialist">تخصص پزشکی پیشنهادی</string>
+
+    <string name="section_indications">موارد مصرف</string>
+    <string name="section_dosage">دوز و نحوه مصرف معمول</string>
+    <string name="section_side_effects">عوارض جانبی شایع و جدی</string>
+    <string name="section_contraindications">موارد منع مصرف و هشدارها</string>
+    <string name="section_interactions">تداخلات دارویی کلیدی</string>
+
+    <string name="interaction_checker_title">تداخل‌سنج دارویی</string>
+    <string name="interaction_checker_subtitle">حداقل دو دارو را انتخاب کنید تا تداخل آن‌ها بررسی شود.</string>
+    <string name="interaction_check_ai_btn">تحلیل هوشمند تداخل با Gemini</string>
+    <string name="interaction_none_found">تداخل شناخته‌شده‌ای بین داروهای انتخابی در بانک پایه ثبت نشده است؛ برای اطمینان از تحلیل هوشمند یا مشورت داروساز استفاده کنید.</string>
+
+    <string name="ai_tab_triage">تحلیل علایم</string>
+    <string name="ai_tab_chat">پرسش و پاسخ</string>
+    <string name="ai_triage_hint">علایم خود، مدت زمان شروع و شدت آن را بنویسید...</string>
+    <string name="ai_triage_analyze_btn">تحلیل هوشمند علایم</string>
+    <string name="ai_triage_save_btn">ذخیره در سوابق ابری</string>
+    <string name="ai_chat_hint">سوال خود درباره دارو، عوارض یا علایم را بپرسید...</string>
+    <string name="ai_send">ارسال</string>
+    <string name="ai_loading">در حال بررسی علمی...</string>
+
+    <string name="saved_tab_bookmarks">نشان‌شده‌ها</string>
+    <string name="saved_tab_reminders">یادآور دارو</string>
+    <string name="saved_tab_history">سوابق تحلیل</string>
+    <string name="add_reminder">افزودن یادآور دارو</string>
+    <string name="notification_permission_rationale">برای نمایش یادآورهای مصرف دارو در زمان مقرر، مجوز اعلان لازم است.</string>
+    <string name="grant_permission">تایید مجوز اعلان</string>
+    <string name="retry">تلاش مجدد</string>
+    <string name="back_cd">بازگشت</string>
+    <string name="bookmark_cd">نشان‌کردن</string>
+    <string name="remove_bookmark_cd">حذف از نشان‌شده‌ها</string>
+    <string name="delete_cd">حذف</string>
+</resources>
