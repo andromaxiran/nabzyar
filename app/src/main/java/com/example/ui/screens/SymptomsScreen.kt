@@ -115,6 +115,18 @@ fun SymptomsExplorerScreen(
             item {
                 MedicalDisclaimerBanner()
             }
+            if (conditions.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "نمایش ${conditions.size} بیماری در راهنمای آفلاین",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .padding(horizontal = 4.dp)
+                            .testTag("conditions_count_label")
+                    )
+                }
+            }
             if (conditions.isEmpty()) {
                 item {
                     EmptyStatePanel(

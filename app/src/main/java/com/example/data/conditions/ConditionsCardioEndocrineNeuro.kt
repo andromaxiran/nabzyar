@@ -1,0 +1,325 @@
+package com.example.data.conditions
+
+import com.example.model.BodySystem
+import com.example.model.DiseaseCondition
+
+internal val cardioConditions: List<DiseaseCondition> = listOf(
+    DiseaseCondition(
+        id = "hypertension",
+        nameFa = "فشار خون بالا",
+        latinName = "Essential Hypertension",
+        system = BodySystem.CARDIOVASCULAR,
+        shortSummaryFa = "افزایش پایدار فشار خون شریانی که اغلب بی‌علامت است و نیازمند پایش منظم دارد.",
+        commonSymptoms = listOf("معمولاً بدون علامت واضح در مراحل اولیه", "سردرد پس‌سری به‌ویژه صبح‌ها", "سرگیجه خفیف، وزوز گوش یا خون‌دماغ گاه‌به‌گاه"),
+        possibleCauses = listOf("ژنتیک، رژیم پرنمک و کم‌تحرکی", "استرس مزمن، اضافه‌وزن یا بیماری‌های کلیوی"),
+        selfCareTips = listOf("کاهش مصرف نمک به کمتر از ۵ گرم در روز", "پیاده‌روی منظم و حفظ وزن متعادل", "ثبت دقیق فشار خون در حالت نشسته پس از ۵ دقیقه استراحت"),
+        redFlags = listOf("فشار خون بالاتر از ۱۸۰/۱۲۰ میلی‌متر جیوه", "درد قفسه سینه، تنگی نفس یا تپش قلب شدید", "ضعف ناگهانی یک سمت بدن، اختلال تکلم یا تاری دید ناگهانی"),
+        recommendedSpecialistFa = "متخصص قلب و عروق یا داخلی",
+        relatedDrugIds = listOf("losartan", "valsartan", "amlodipine", "hydrochlorothiazide")
+    ),
+    DiseaseCondition(
+        id = "angina_chest_pain",
+        nameFa = "درد قفسه سینه و هشدارهای قلبی",
+        latinName = "Chest Pain / Angina Warning",
+        system = BodySystem.CARDIOVASCULAR,
+        shortSummaryFa = "احساس فشار، سنگینی یا درد در مرکز قفسه سینه که نیازمند ارزیابی دقیق قلبی است.",
+        commonSymptoms = listOf("فشار یا سنگینی پشت جناغ سینه", "انتشار درد به شانه چپ، بازو، گردن یا فک", "تنگی نفس هنگام فعالیت یا استرس"),
+        possibleCauses = listOf("تنگی عروق کرونر قلب (آنژین صدری)", "اسپاسم مری، اضطراب شدید یا التهاب دیواره سینه"),
+        selfCareTips = listOf("توقف فوری فعالیت بدنی هنگام بروز درد", "پرهیز از رانندگی توسط خود فرد در زمان درد فعال قفسه سینه"),
+        redFlags = listOf("درد فشاری قفسه سینه بیش از ۵ دقیقه همراه با تعریق سرد یا تهوع", "تنگی نفس ناگهانی، سرگیجه یا احساس غش", "تماس فوری با اورژانس ۱۱۵ بدون اتلاف وقت"),
+        recommendedSpecialistFa = "اورژانس و متخصص قلب و عروق",
+        relatedDrugIds = listOf("nitroglycerin", "aspirin", "clopidogrel", "atorvastatin")
+    ),
+    DiseaseCondition(
+        id = "heart_failure",
+        nameFa = "نارسایی قلبی",
+        latinName = "Chronic Heart Failure",
+        system = BodySystem.CARDIOVASCULAR,
+        shortSummaryFa = "کاهش توان پمپاژ قلب که منجر به خستگی زودرس، تنگی نفس و تجمع مایعات در پاها می‌شود.",
+        commonSymptoms = listOf("تنگی نفس هنگام دراز کشیدن یا فعالیت", "ورم مچ پا، ساق یا شکم", "خستگی شدید و افزایش ناگهانی وزن در چند روز"),
+        possibleCauses = listOf("سابقه سکته قلبی یا تنگی عروق کرونر", "فشار خون بالای کنترل‌نشده یا بیماری دریچه‌ای قلب"),
+        selfCareTips = listOf("وزن‌کشی روزانه و ثبت مصرف مایعات طبق نظر پزشک", "محدودیت جدی مصرف نمک و غذاهای شور", "پرهیز از مسکن‌های NSAID مانند ایبوپروفن"),
+        redFlags = listOf("افزایش وزن بیش از ۲ کیلوگرم در ۲ تا ۳ روز", "تنگی نفس شدید در حالت استراحت یا سرفه با خلط کف‌آلود صورتی", "سرگیجه یا غش کردن"),
+        recommendedSpecialistFa = "متخصص قلب و عروق",
+        relatedDrugIds = listOf("furosemide", "bisoprolol", "carvedilol", "spironolactone", "enalapril")
+    ),
+    DiseaseCondition(
+        id = "atrial_fibrillation",
+        nameFa = "تپش نامنظم قلب (فیبریلاسیون دهلیزی)",
+        latinName = "Atrial Fibrillation (AFib)",
+        system = BodySystem.CARDIOVASCULAR,
+        shortSummaryFa = "آریتمی شایع قلبی با ضربان نامنظم و سریع که ریسک ایجاد لخته و سکته مغزی را بالا می‌برد.",
+        commonSymptoms = listOf("احساس لرزش یا کوبیدن نامنظم قلب در سینه", "سرگیجه، خستگی و کاهش تحمل ورزش", "تنگی نفس خفیف هنگام فعالیت"),
+        possibleCauses = listOf("فشار خون بالا، بیماری عروق کرونر یا دریچه قلب", "پرکاری تیروئید، آپنه خواب و مصرف زیاد کافئین یا الکل"),
+        selfCareTips = listOf("مصرف دقیق و سر ساعت داروهای ضدانعقاد تجویزشده", "کاهش مصرف قهوه، نوشابه انرژی‌زا و استرس", "کنترل منظم نبض و فشار خون"),
+        redFlags = listOf("ضعف یا بی‌حسی ناگهانی صورت، دست یا پا و اختلال تکلم", "درد قفسه سینه یا احساس غش", "ضربان قلب بالای ۱۲۰ در دقیقه در حالت استراحت"),
+        recommendedSpecialistFa = "متخصص قلب و عروق (الکتروفیزیولوژی)",
+        relatedDrugIds = listOf("apixaban", "rivaroxaban", "warfarin", "metoprolol", "digoxin")
+    ),
+    DiseaseCondition(
+        id = "dyslipidemia",
+        nameFa = "چربی خون بالا (کلسترول و تری‌گلیسیرید)",
+        latinName = "Hyperlipidemia / Dyslipidemia",
+        system = BodySystem.CARDIOVASCULAR,
+        shortSummaryFa = "افزایش چربی‌های خون که به‌مرور باعث رسوب در دیواره رگ‌ها و افزایش خطر قلبی می‌شود.",
+        commonSymptoms = listOf("معمولاً کاملاً بی‌علامت تا زمان انجام آزمایش خون", "در موارد بسیار شدید: رسوبات زرد اطراف پلک‌ها"),
+        possibleCauses = listOf("رژیم پرچرب و پرشیرینی، بی‌تحرکی و اضافه‌وزن", "زمینه ارثی، دیابت یا کم‌کاری تیروئید"),
+        selfCareTips = listOf("کاهش چربی‌های ترانس و اشباع و افزایش مصرف ماهی و فیبر", "ورزش منظم و کنترل وزن", "انجام دوره‌ای آزمایش چربی خون ناشتا"),
+        redFlags = listOf("درد قفسه سینه یا تنگی نفس حین فعالیت", "درد شدید بالای شکم در تری‌گلیسیرید بسیار بالا (خطر پانکراتیت)"),
+        recommendedSpecialistFa = "متخصص قلب و عروق یا داخلی",
+        relatedDrugIds = listOf("atorvastatin", "rosuvastatin", "omega_3")
+    ),
+    DiseaseCondition(
+        id = "dvt",
+        nameFa = "لخته خون در ورید عمقی پا (DVT)",
+        latinName = "Deep Vein Thrombosis",
+        system = BodySystem.CARDIOVASCULAR,
+        shortSummaryFa = "تشکیل لخته خون در رگ‌های عمقی ساق یا ران که نیازمند تشخیص و درمان فوری برای جلوگیری از آمبولی ریه است.",
+        commonSymptoms = listOf("تورم، درد و سنگینی در یک پا (معمولاً ساق یا ران)", "گرما و قرمزی یا تغییر رنگ پوست روی ناحیه متورم", "تشدید درد هنگام ایستادن یا خم کردن مچ پا"),
+        possibleCauses = listOf("بی‌تحرکی طولانی (پرواز طولانی، بستری پس از جراحی)", "مصرف هورمون‌های استروژنی، بارداری یا زمینه ارثی لخته‌شدن"),
+        selfCareTips = listOf("هرگز پای متورم و مشکوک به لخته را ماساژ ندهید", "در سفرهای طولانی هر ۱ تا ۲ ساعت قدم بزنید و آب بنوشید", "برای سونوگرافی داپلر فوری به پزشک مراجعه کنید"),
+        redFlags = listOf("تنگی نفس ناگهانی، درد تیز سینه هنگام نفس کشیدن یا سرفه خونی (آمبولی ریه)", "سرگیجه ناگهانی یا افزایش شدید ضربان قلب"),
+        recommendedSpecialistFa = "اورژانس، متخصص قلب یا جراح عروق",
+        relatedDrugIds = listOf("rivaroxaban", "apixaban", "warfarin")
+    ),
+    DiseaseCondition(
+        id = "hypotension_orthostatic",
+        nameFa = "افت فشار خون وضعیتی",
+        latinName = "Orthostatic Hypotension",
+        system = BodySystem.CARDIOVASCULAR,
+        shortSummaryFa = "افت ناگهانی فشار خون هنگام بلند شدن سریع از حالت نشسته یا خوابیده همراه با سیاهی رفتن چشم.",
+        commonSymptoms = listOf("سرگیجه یا سیاهی رفتن چشم هنگام برخاستن", "احساس سبکی سر و ضعف لحظه‌ای", "گاهی تاری دید موقت یا غش"),
+        possibleCauses = listOf("کم‌آبی بدن و گرمازدگی", "کم‌خونی، مصرف برخی داروهای فشار خون یا تامسولوسین"),
+        selfCareTips = listOf("هنگام بیدار شدن ابتدا چند ثانیه روی لبه تخت بنشینید", "نوشیدن آب کافی در طول روز", "تنظیم دوز داروها تنها با نظر پزشک"),
+        redFlags = listOf("غش کردن کامل همراه با ضربه به سر", "درد قفسه سینه، تنگی نفس یا مدفوع سیاه‌رنگ", "عدم بهبود پس از دراز کشیدن و استراحت"),
+        recommendedSpecialistFa = "متخصص قلب یا داخلی",
+        relatedDrugIds = listOf("ors")
+    ),
+    DiseaseCondition(
+        id = "varicose_veins",
+        nameFa = "واریس پا",
+        latinName = "Varicose Veins",
+        system = BodySystem.CARDIOVASCULAR,
+        shortSummaryFa = "گشاد و پیچ‌خورده شدن رگ‌های سطحی پا به‌علت ضعف دریچه‌های وریدی.",
+        commonSymptoms = listOf("رگ‌های برجسته آبی یا بنفش در ساق پا", "درد، سنگینی و خستگی پا در پایان روز", "خارش یا گرفتگی عضلات ساق به‌خصوص شب‌ها"),
+        possibleCauses = listOf("ایستادن یا نشستن طولانی‌مدت", "سابقه خانوادگی، بارداری و اضافه‌وزن"),
+        selfCareTips = listOf("بالا نگه داشتن پاها بالاتر از سطح قلب حین استراحت", "استفاده از جوراب واریس استاندارد با تجویز پزشک", "پیاده‌روی منظم برای تقویت پمپ عضلانی ساق"),
+        redFlags = listOf("قرمزی، گرما و سفتی دردناک روی یک رگ واریسی", "خونریزی از رگ یا ایجاد زخم مزمن اطراف مچ پا", "تورم ناگهانی یک‌طرفه کل پا"),
+        recommendedSpecialistFa = "جراح عروق یا متخصص قلب",
+        relatedDrugIds = listOf("ibuprofen", "acetaminophen")
+    )
+)
+
+internal val endocrineConditions: List<DiseaseCondition> = listOf(
+    DiseaseCondition(
+        id = "type2_diabetes",
+        nameFa = "دیابت نوع ۲ و پایش قند خون",
+        latinName = "Type 2 Diabetes Mellitus",
+        system = BodySystem.ENDOCRINE,
+        shortSummaryFa = "اختلال مزمن متابولیسم گلوکز همراه با مقاومت به انسولین و افزایش قند خون.",
+        commonSymptoms = listOf("پرنوشی و تشنگی مداوم", "تکرر ادرار به‌ویژه شب‌ها", "خستگی، تاری دید گاه‌به‌گاه و تاخیر در بهبود زخم‌ها"),
+        possibleCauses = listOf("زمینه ژنتیکی، اضافه‌وزن، کم‌تحرکی و مقاومت به انسولین"),
+        selfCareTips = listOf("پایش منظم قند ناشتا و هموگلوبین A1c", "تغذیه متعادل با فیبر بالا و کاهش قندهای ساده", "معاینه روزانه پاها از نظر زخم یا تغییر رنگ"),
+        redFlags = listOf("افت قند خون زیر ۷۰ همراه با لرزش، تعریق سرد و گیجی", "قند خون بسیار بالا همراه با تنفس سریع، درد شکم و بوی استون (کتواسیدوز)"),
+        recommendedSpecialistFa = "فوق تخصص غدد و متابولیسم",
+        relatedDrugIds = listOf("metformin", "gliclazide", "empagliflozin", "sitagliptin", "insulin_glargine", "atorvastatin")
+    ),
+    DiseaseCondition(
+        id = "type1_diabetes",
+        nameFa = "دیابت نوع ۱",
+        latinName = "Type 1 Diabetes Mellitus",
+        system = BodySystem.ENDOCRINE,
+        shortSummaryFa = "بیماری خودایمنی که در آن لوزالمعده انسولین کافی تولید نمی‌کند و درمان با انسولین ضروری است.",
+        commonSymptoms = listOf("تشنگی شدید و ادرار زیاد با شروع نسبتاً سریع", "کاهش وزن ناگهانی با وجود اشتهای زیاد", "خستگی شدید، تاری دید و ضعف"),
+        possibleCauses = listOf("تخریب خودایمنی سلول‌های بتای لوزالمعده"),
+        selfCareTips = listOf("پایش دقیق قند خون پیش از غذا و خواب", "همیشه یک منبع قند سریع‌الجذب (مثل حبه قند یا آبمیوه) همراه داشته باشید", "هرگز انسولین پایه را بدون نظر پزشک قطع نکنید"),
+        redFlags = listOf("بوی استون دهان، تنفس عمیق و سریع، تهوع و درد شکم (کتواسیدوز دیابتی)", "کاهش سطح هوشیاری یا تشنج در اثر افت قند"),
+        recommendedSpecialistFa = "فوق تخصص غدد و متابولیسم",
+        relatedDrugIds = listOf("insulin_glargine")
+    ),
+    DiseaseCondition(
+        id = "hypothyroidism",
+        nameFa = "کم‌کاری تیروئید",
+        latinName = "Hypothyroidism",
+        system = BodySystem.ENDOCRINE,
+        shortSummaryFa = "کاهش ترشح هورمون‌های تیروئید که باعث کندی متابولیسم، خستگی و افزایش وزن می‌شود.",
+        commonSymptoms = listOf("خستگی مداوم و خواب‌آلودگی", "عدم تحمل سرما و خشکی پوست و مو", "افزایش وزن خفیف، یبوست و تغییرات خلقی"),
+        possibleCauses = listOf("تیروئیدیت خودایمنی هاشیموتو", "جراحی تیروئید، ید رادیواکتیو یا کمبود ید"),
+        selfCareTips = listOf("مصرف قرص لووتیروکسین ناشتا با آب ساده، ۳۰ تا ۶۰ دقیقه قبل از صبحانه", "رعایت فاصله حداقل ۴ ساعته از مکمل آهن، کلسیم و قهوه", "تکرار دوره‌ای آزمایش TSH طبق برنامه پزشک"),
+        redFlags = listOf("تورم گردن، سختی در بلع یا تنفس", "خواب‌آلودگی شدید، افت دمای بدن یا ضربان قلب بسیار کند"),
+        recommendedSpecialistFa = "فوق تخصص غدد و متابولیسم",
+        relatedDrugIds = listOf("levothyroxine")
+    ),
+    DiseaseCondition(
+        id = "hyperthyroidism",
+        nameFa = "پرکاری تیروئید",
+        latinName = "Hyperthyroidism",
+        system = BodySystem.ENDOCRINE,
+        shortSummaryFa = "تولید بیش از حد هورمون تیروئید با تپش قلب، کاهش وزن، تعریق و بی‌قراری.",
+        commonSymptoms = listOf("تپش قلب سریع و لرزش دست‌ها", "کاهش وزن با وجود افزایش اشتها", "عدم تحمل گرما، تعریق زیاد و بی‌خوابی"),
+        possibleCauses = listOf("بیماری خودایمنی گریوز", "ندول‌های سمی تیروئید یا التهاب موقت غده"),
+        selfCareTips = listOf("پرهیز از مصرف زیاد کافئین و مکمل‌های حاوی ید بدون نظر پزشک", "پایش ضربان قلب و مصرف منظم داروهای ضدتیروئید", "مراجعه سریع در صورت تب یا گلودرد حین مصرف متی‌مازول"),
+        redFlags = listOf("تب بالا، تپش قلب بسیار شدید و گیجی (طوفان تیروئیدی)", "دوبینی، درد یا بیرون‌زدگی پیشرونده چشم‌ها"),
+        recommendedSpecialistFa = "فوق تخصص غدد و متابولیسم",
+        relatedDrugIds = listOf("methimazole", "propranolol")
+    ),
+    DiseaseCondition(
+        id = "hypoglycemia",
+        nameFa = "افت قند خون (هیپوگلیسمی)",
+        latinName = "Hypoglycemia",
+        system = BodySystem.ENDOCRINE,
+        shortSummaryFa = "کاهش قند خون زیر ۷۰ میلی‌گرم بر دسی‌لیتر که با تعریق سرد، لرزش و گرسنگی ناگهانی ظاهر می‌شود.",
+        commonSymptoms = listOf("لرزش دست‌ها و تعریق سرد", "تپش قلب، اضطراب و گرسنگی شدید", "سرگیجه، اختلال تمرکز یا خواب‌آلودگی"),
+        possibleCauses = listOf("دوز زیاد انسولین یا داروهایی مثل گلی‌بنکلامید", "حذف وعده غذایی یا ورزش سنگین بدون تنظیم تغذیه"),
+        selfCareTips = listOf("قانون ۱۵-۱۵: مصرف ۱۵ گرم قند سریع‌الجذب و اندازه‌گیری مجدد قند بعد از ۱۵ دقیقه", "پس از بالا آمدن قند، خوردن یک میان‌وعده سبک نشاسته‌ای", "در فرد نیمه‌هوشیار یا بی‌هوش چیزی از راه دهان ندهید"),
+        redFlags = listOf("بی‌هوشی، تشنج یا ناتوانی در بلعیدن", "افت قند مکرر به‌ویژه در خواب"),
+        recommendedSpecialistFa = "فوق تخصص غدد یا اورژانس",
+        relatedDrugIds = listOf("glibenclamide", "gliclazide", "insulin_glargine")
+    ),
+    DiseaseCondition(
+        id = "gout",
+        nameFa = "نقرس (افزایش اسید اوریک)",
+        latinName = "Gouty Arthritis",
+        system = BodySystem.ENDOCRINE,
+        shortSummaryFa = "رسوب کریستال‌های اسید اوریک در مفاصل که با درد بسیار شدید و قرمزی شست پا بروز می‌کند.",
+        commonSymptoms = listOf("درد ناگهانی و طاقت‌فرسای مفصل (اغلب شست پا) در شب", "قرمزی، گرما و تورم شدید مفصل", "حساسیت زیاد حتی به تماس ملحفه"),
+        possibleCauses = listOf("افزایش اسید اوریک خون در اثر رژیم پرپورین (گوشت قرمز، دل‌وجگر)", "کم‌آبی بدن، مصرف الکل یا برخی داروهای ادرارآور"),
+        selfCareTips = listOf("نوشیدن آب فراوان در طول روز", "کاهش مصرف گوشت قرمز، غذاهای دریایی و نوشیدنی‌های حاوی فروکتوز", "قرار دادن کمپرس سرد روی مفصل در حمله حاد"),
+        redFlags = listOf("تب بالا و لرز همراه با مفصل داغ (احتمال عفونت مفصل)", "درد شدید پهلو ناشی از سنگ کلیه اسید اوریکی"),
+        recommendedSpecialistFa = "متخصص روماتولوژی یا داخلی",
+        relatedDrugIds = listOf("colchicine", "allopurinol", "naproxen", "indomethacin")
+    ),
+    DiseaseCondition(
+        id = "osteoporosis",
+        nameFa = "پوکی استخوان (استئوپروز)",
+        latinName = "Osteoporosis",
+        system = BodySystem.ENDOCRINE,
+        shortSummaryFa = "کاهش تراکم و استحکام استخوان‌ها که احتمال شکستگی لگن، مچ دست و ستون فقرات را بالا می‌برد.",
+        commonSymptoms = listOf("در مراحل اولیه بی‌علامت است", "کمر‌درد مزمن یا کاهش تدریجی قد", "شکستگی استخوان با ضربه‌های بسیار خفیف"),
+        possibleCauses = listOf("یائسگی، افزایش سن و زمینه خانوادگی", "کمبود کلسیم و ویتامین D، کم‌تحرکی یا مصرف طولانی کورتون"),
+        selfCareTips = listOf("انجام ورزش‌های تحمل وزن مثل پیاده‌روی سریع", "دریافت کافی کلسیم و ویتامین D از غذا یا مکمل با نظر پزشک", "ایمن‌سازی منزل برای جلوگیری از زمین‌خوردن سالمندان"),
+        redFlags = listOf("درد شدید و ناگهانی کمر یا لگن پس از افتادن", "ناتوانی در ایستادن یا راه‌رفتن"),
+        recommendedSpecialistFa = "متخصص غدد، روماتولوژی یا ارتوپدی",
+        relatedDrugIds = listOf("alendronate", "calcium_carbonate", "vitamin_d3")
+    ),
+    DiseaseCondition(
+        id = "vitamin_d_deficiency",
+        nameFa = "کمبود ویتامین D",
+        latinName = "Vitamin D Deficiency",
+        system = BodySystem.ENDOCRINE,
+        shortSummaryFa = "سطح پایین ویتامین D خون که با ضعف عضلانی، درد استخوانی و خستگی همراه است.",
+        commonSymptoms = listOf("خستگی عمومی و بی‌حالی", "دردهای مبهم استخوانی و عضلانی", "افزایش احتمال گرفتگی عضلات و افت ایمنی"),
+        possibleCauses = listOf("قرار نگرفتن کافی در معرض نور خورشید", "رژیم غذایی کم‌ویتامین یا اختلال جذب روده‌ای"),
+        selfCareTips = listOf("انجام آزمایش 25-OH Vitamin D پیش از مصرف دوزهای بالای مکمل", "مصرف مکمل ویتامین D همراه با وعده غذایی چرب برای جذب بهتر", "پرهیز از مصرف خودسرانه دوزهای مگادوز مکرر"),
+        redFlags = listOf("تهوع، تشنگی شدید و یبوست پس از مصرف بی‌رویه مکمل (مسمومیت ویتامین D)", "درد شدید استخوانی یا شکستگی مکرر"),
+        recommendedSpecialistFa = "پزشک عمومی یا متخصص داخلی/غدد",
+        relatedDrugIds = listOf("vitamin_d3", "calcium_carbonate", "multivitamin")
+    )
+)
+
+internal val neuroPsychConditions: List<DiseaseCondition> = listOf(
+    DiseaseCondition(
+        id = "migraine",
+        nameFa = "سردرد میگرنی",
+        latinName = "Migraine Headache",
+        system = BodySystem.NEUROLOGICAL,
+        shortSummaryFa = "سردرد ضربان‌دار معمولاً یک‌طرفه همراه با حساسیت به نور، صدا و گاهی تهوع.",
+        commonSymptoms = listOf("درد ضربان‌دار متوسط تا شدید در یک سمت سر", "حساسیت به نور و صدا", "تهوع و گاهی دیدن جرقه‌های نوری (اورا) پیش از شروع درد"),
+        possibleCauses = listOf("زمینه ژنتیکی و تغییرات عروقی-عصبی مغز", "محرک‌هایی مانند کم‌خوابی، گرسنگی، استرس یا برخی غذاها"),
+        selfCareTips = listOf("استراحت در اتاق تاریک و ساکت در شروع حمله", "قرار دادن کمپرس سرد روی پیشانی یا شقیقه", "تنظیم ساعت خواب و نوشیدن آب کافی"),
+        redFlags = listOf("شدیدترین و ناگهانی‌ترین سردرد عمر (رعدآسا) در چند ثانیه", "سردرد همراه با تب، سفتی گردن، تشنج یا اختلال تکلم و بینایی", "سردرد جدید پس از ۵۰ سالگی یا بعد از ضربه به سر"),
+        recommendedSpecialistFa = "متخصص مغز و اعصاب (نورولوژی)",
+        relatedDrugIds = listOf("sumatriptan", "ibuprofen", "naproxen", "acetaminophen", "propranolol")
+    ),
+    DiseaseCondition(
+        id = "tension_headache",
+        nameFa = "سردرد تنشی",
+        latinName = "Tension-Type Headache",
+        system = BodySystem.NEUROLOGICAL,
+        shortSummaryFa = "شایع‌ترین نوع سردرد با احساس فشار یکنواخت و کمربندی دور پیشانی یا پس‌سر.",
+        commonSymptoms = listOf("احساس فشار یا سفتی دوطرفه دور سر", "درد خفیف تا متوسط بدون ضربان", "گرفتگی عضلات گردن و شانه‌ها"),
+        possibleCauses = listOf("استرس، اضطراب و خستگی چشم", "وضعیت نامناسب گردن حین کار با گوشی یا رایانه و کم‌خوابی"),
+        selfCareTips = listOf("کشش آرام گردن و استراحت کوتاه از صفحه‌نمایش", "کمپرس گرم پشت گردن و مصرف آب کافی", "پرهیز از مصرف روزانه مسکن‌ها برای جلوگیری از سردرد دارویی"),
+        redFlags = listOf("تشدید پیشرونده سردرد در طول چند هفته", "تب بالا، دوبینی، تهوع مداوم یا گیجی"),
+        recommendedSpecialistFa = "پزشک عمومی یا متخصص مغز و اعصاب",
+        relatedDrugIds = listOf("acetaminophen", "ibuprofen", "amitriptyline")
+    ),
+    DiseaseCondition(
+        id = "vertigo_bppv",
+        nameFa = "سرگیجه چرخشی (BPPV)",
+        latinName = "Benign Paroxysmal Positional Vertigo",
+        system = BodySystem.NEUROLOGICAL,
+        shortSummaryFa = "احساس کوتاه‌مدت چرخش محیط هنگام تغییر وضعیت سر در رختخواب یا خم‌شدن.",
+        commonSymptoms = listOf("احساس چرخش شدید محیط به مدت چند ثانیه تا یک دقیقه", "شروع با چرخاندن سر روی بالش یا نگاه به بالا", "تهوع خفیف و عدم تعادل گذرا"),
+        possibleCauses = listOf("جابه‌جایی کریستال‌های کوچک تعادل در گوش داخلی"),
+        selfCareTips = listOf("آرام و مرحله‌به‌مرحله از تخت بلند شوید", "در زمان حمله بنشینید و به یک نقطه ثابت نگاه کنید", "انجام مانورهای اصلاحی (مثل اپلی) توسط پزشک یا فیزیوتراپیست"),
+        redFlags = listOf("دوبینی، اختلال تکلم یا بی‌حسی و ضعف اندام‌ها", "سردرد بسیار شدید یا کاهش شنوایی ناگهانی یک‌طرفه", "سرگیجه مداوم و ناتوانی کامل در راه‌رفتن"),
+        recommendedSpecialistFa = "متخصص گوش، حلق و بینی یا مغز و اعصاب",
+        relatedDrugIds = listOf("betahistine", "ondansetron")
+    ),
+    DiseaseCondition(
+        id = "epilepsy_seizure",
+        nameFa = "صرع و تشنج",
+        latinName = "Epilepsy / Seizure Disorder",
+        system = BodySystem.NEUROLOGICAL,
+        shortSummaryFa = "اختلال فعالیت الکتریکی مغز که به‌صورت تشنج یا تغییر ناگهانی هوشیاری بروز می‌کند.",
+        commonSymptoms = listOf("لرزش کنترل‌نشده اندام‌ها و سفتی بدن", "خیره‌شدن ناگهانی یا از دست دادن موقت هوشیاری", "گیجی، خواب‌آلودگی و کوفتگی پس از حمله"),
+        possibleCauses = listOf("زمینه ژنتیکی، آسیب قدیمی مغز یا سکته مغزی", "تب بالا در کودکان، کم‌خوابی شدید یا قطع ناگهانی دارو"),
+        selfCareTips = listOf("هنگام تشنج فرد را به پهلو بخوابانید و جسم سخت را از اطرافش دور کنید", "هرگز چیزی داخل دهان فرد در حال تشنج نگذارید", "داروهای ضدتشنج را دقیقاً سر ساعت مصرف کنید"),
+        redFlags = listOf("تداوم تشنج بیش از ۵ دقیقه", "وقوع دومین تشنج بدون بیدار شدن کامل فرد", "آسیب سر یا مشکل تنفسی پس از حمله"),
+        recommendedSpecialistFa = "متخصص مغز و اعصاب (نورولوژی)",
+        relatedDrugIds = listOf("levetiracetam", "valproic_acid", "carbamazepine", "lamotrigine")
+    ),
+    DiseaseCondition(
+        id = "stroke_warning",
+        nameFa = "هشدارهای سکته مغزی (اورژانسی)",
+        latinName = "Acute Stroke / TIA Warning",
+        system = BodySystem.NEUROLOGICAL,
+        shortSummaryFa = "اختلال ناگهانی خون‌رسانی به مغز که هر دقیقه آن برای نجات بافت مغز حیاتی است.",
+        commonSymptoms = listOf("کج شدن ناگهانی یک سمت صورت هنگام لبخند (F)", "ضعف یا افتادن یک دست یا پا (A)", "اختلال ناگهانی تکلم یا نامفهوم شدن گفتار (S)"),
+        possibleCauses = listOf("انسداد شریان مغزی با لخته (ایسکمیک)", "پارگی رگ مغزی و خونریزی (هموراژیک)"),
+        selfCareTips = listOf("در صورت مشاهده هر علامت فوراً با اورژانس ۱۱۵ تماس بگیرید (زمان طلایی)", "زمان دقیق شروع علایم را یادداشت کنید", "به بیمار هیچ دارو، غذا یا آب خورانده نشود"),
+        redFlags = listOf("کاهش ناگهانی هوشیاری یا سردرد بسیار شدید و بی‌سابقه", "تاری دید یا دوبینی ناگهانی و از دست دادن تعادل"),
+        recommendedSpecialistFa = "اورژانس ۱۱۵ و متخصص مغز و اعصاب",
+        relatedDrugIds = listOf("aspirin", "clopidogrel", "atorvastatin")
+    ),
+    DiseaseCondition(
+        id = "parkinsons",
+        nameFa = "بیماری پارکینسون",
+        latinName = "Parkinson's Disease",
+        system = BodySystem.NEUROLOGICAL,
+        shortSummaryFa = "بیماری پیشرونده عصبی با لرزش دست در حالت استراحت، کندی حرکت و سفتی عضلات.",
+        commonSymptoms = listOf("لرزش یک‌طرفه دست در حالت استراحت", "کندی در شروع حرکت و قدم‌های کوتاه", "سفتی عضلات و کاهش تعادل"),
+        possibleCauses = listOf("کاهش تدریجی سلول‌های تولیدکننده دوپامین در مغز"),
+        selfCareTips = listOf("ورزش منظم و فیزیوتراپی برای حفظ تعادل و انعطاف‌پذیری", "مصرف داروها در فواصل دقیق برای جلوگیری از نوسان علایم", "پرهیز از برخی داروهای ضدتهوع مثل متوکلوپرامید بدون نظر پزشک"),
+        redFlags = listOf("زمین‌خوردن مکرر یا اختلال جدی در بلع غذا", "تغییر ناگهانی و شدید علایم، توهم یا تب بالا"),
+        recommendedSpecialistFa = "متخصص مغز و اعصاب (نورولوژی)",
+        relatedDrugIds = listOf("levodopa_carbidopa")
+    ),
+    DiseaseCondition(
+        id = "anxiety_disorder",
+        nameFa = "اختلال اضطراب و پانیک",
+        latinName = "Generalized Anxiety / Panic Disorder",
+        system = BodySystem.NEUROLOGICAL,
+        shortSummaryFa = "نگرانی مداوم یا حملات ناگهانی ترس شدید همراه با تپش قلب و احساس تنگی نفس.",
+        commonSymptoms = listOf("دل‌شوره مداوم، بی‌قراری و تنش عضلانی", "تپش قلب، تعریق، لرزش و احساس خفگی در حمله پانیک", "مشکل در به خواب رفتن و کاهش تمرکز"),
+        possibleCauses = listOf("عوامل زیستی و عدم تعادل انتقال‌دهنده‌های عصبی", "فشارهای روحی مزمن، مصرف زیاد کافئین یا مشکلات تیروئید"),
+        selfCareTips = listOf("تمرین تنفس عمیق شکمی (دم ۴ ثانیه، بازدم ۶ ثانیه)", "کاهش کافئین، نیکوتین و خواب منظم شبانه", "روان‌درمانی شناختی-رفتاری در کنار پیگیری پزشک"),
+        redFlags = listOf("درد قفسه سینه واقعی در افراد دارای ریسک قلبی (ابتدا باید بررسی قلبی شود)", "افکار آسیب به خود یا اختلال شدید عملکرد روزمره"),
+        recommendedSpecialistFa = "روان‌پزشک یا روان‌شناس بالینی",
+        relatedDrugIds = listOf("sertraline", "escitalopram", "propranolol", "alprazolam")
+    ),
+    DiseaseCondition(
+        id = "major_depression",
+        nameFa = "افسردگی",
+        latinName = "Major Depressive Disorder",
+        system = BodySystem.NEUROLOGICAL,
+        shortSummaryFa = "کاهش پایدار خلق و از دست دادن علاقه به فعالیت‌های لذت‌بخش بیش از دو هفته.",
+        commonSymptoms = listOf("غمگینی یا بی‌حسی عاطفی مداوم", "کاهش انرژی، خستگی و بی‌انگیزگی", "تغییر در خواب و اشتها و کاهش تمرکز"),
+        possibleCauses = listOf("ترکیب عوامل ژنتیکی، تغییرات شیمیایی مغز و رویدادهای پراسترس زندگی", "بیماری‌های جسمی مانند کم‌کاری تیروئید یا کمبود ویتامین‌ها"),
+        selfCareTips = listOf("قطع ناگهانی داروهای ضدافسردگی ممنوع است و اثر دارو طی ۲ تا ۴ هفته ظاهر می‌شود", "فعالیت بدنی سبک روزانه و حفظ ارتباط با نزدیکان", "بررسی آزمایشگاهی تیروئید و ویتامین D و B12"),
+        redFlags = listOf("افکار یا قصد خودکشی و آسیب به خود (نیاز به حمایت فوری اورژانسی)", "بی‌خوابی شدید و توقف کامل تغذیه"),
+        recommendedSpecialistFa = "روان‌پزشک یا روان‌شناس بالینی",
+        relatedDrugIds = listOf("sertraline", "fluoxetine", "escitalopram", "venlafaxine", "bupropion")
+    )
+)

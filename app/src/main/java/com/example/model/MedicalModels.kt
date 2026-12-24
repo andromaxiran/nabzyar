@@ -2,11 +2,15 @@ package com.example.model
 
 enum class BodySystem(val labelFa: String) {
     ALL("همه"),
-    RESPIRATORY("تنفسی"),
+    RESPIRATORY("تنفسی و ENT"),
     DIGESTIVE("گوارشی"),
     CARDIOVASCULAR("قلبی و فشار"),
-    NEUROLOGICAL("عصبی و سر"),
+    ENDOCRINE("غدد و متابولیسم"),
+    NEUROLOGICAL("عصبی و روان"),
+    MUSCULOSKELETAL("مفاصل و استخوان"),
     DERMATOLOGY("پوست و آلرژی"),
+    URO_GYN("کلیه، ادرار و زنان"),
+    EYE_ORAL("چشم و دهان"),
     GENERAL_INFECTIOUS("عمومی و عفونی")
 }
 
@@ -26,13 +30,16 @@ data class DiseaseCondition(
 
 enum class DrugCategory(val labelFa: String) {
     ALL("همه"),
-    ANALGESIC("مسکن و تب‌بر"),
-    ANTIBIOTIC("آنتی‌بیوتیک"),
+    ANALGESIC("مسکن و ضدالتهاب"),
+    ANTIBIOTIC("آنتی‌بیوتیک و ضدمیکروب"),
     GASTRO("گوارش"),
     CARDIO("قلبی و فشار"),
     METABOLIC("دیابت و غدد"),
     ALLERGY_RESP("آلرژی و تنفسی"),
-    NEURO_PSYCH("اعصاب")
+    NEURO_PSYCH("اعصاب و روان"),
+    VITAMIN_SUPP("ویتامین و مکمل"),
+    DERM_EYE("پوست، چشم و گوش"),
+    URO_GYN("اورولوژی و زنان")
 }
 
 data class DrugInfo(

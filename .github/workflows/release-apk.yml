@@ -26,8 +26,9 @@ jobs:
 
       - name: Prepare Android SDK licenses and platform
         run: |
-          if [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME/cmdline-tools" ]; then
-            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT/cmdline-tools" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" \( -type f -o -type l \) -name sdkmanager | sort -V | tail -n 1)"
             if [ -n "$SDKMANAGER" ]; then
               yes | "$SDKMANAGER" --licenses > /dev/null || true
               "$SDKMANAGER" "platforms;android-37" || "$SDKMANAGER" "platforms;android-37.0" || true
@@ -40,16 +41,26 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "Missing GitHub Actions secret: KEYSTORE_BASE64"
+            echo "::error::Missing GitHub Actions secret: KEYSTORE_BASE64"
             exit 1
           fi
           if [ -z "$STORE_PASSWORD" ]; then
-            echo "Missing GitHub Actions secret: STORE_PASSWORD"
+            echo "::error::Missing GitHub Actions secret: STORE_PASSWORD"
             exit 1
           fi
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/nabzyar-release.jks"
+          if ! printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/nabzyar-release.jks"; then
+            echo "::error::KEYSTORE_BASE64 is not valid base64"
+            exit 1
+          fi
           test -s "$RUNNER_TEMP/nabzyar-release.jks"
-          keytool -list -keystore "$RUNNER_TEMP/nabzyar-release.jks" -storepass "$STORE_PASSWORD" -alias upload > /dev/null
+          if ! keytool -list -keystore "$RUNNER_TEMP/nabzyar-release.jks" -storepass "$STORE_PASSWORD" > /dev/null; then
+            echo "::error::Failed to open keystore with STORE_PASSWORD (wrong password or corrupted KEYSTORE_BASE64)"
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/nabzyar-release.jks" -storepass "$STORE_PASSWORD" -alias upload > /dev/null; then
+            echo "::error::Keystore does not contain required alias 'upload'"
+            exit 1
+          fi
 
       - name: Build signed Release APK
         env:
@@ -58,7 +69,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "Missing STORE_PASSWORD or KEY_PASSWORD GitHub Actions secret"
+            echo "::error::Missing STORE_PASSWORD or KEY_PASSWORD GitHub Actions secret"
             exit 1
           fi
           chmod +x ./gradlew
@@ -66,9 +77,10 @@ jobs:
 
       - name: Verify APK signature
         run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" \( -type f -o -type l \) -name apksigner | sort -V | tail -n 1)"
           "$APKSIGNER" verify --verbose "$APK"
 
       - name: Upload Release APK

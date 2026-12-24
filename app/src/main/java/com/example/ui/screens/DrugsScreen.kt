@@ -53,6 +53,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -126,6 +131,18 @@ fun DrugsExplorerScreen(
             item {
                 MedicalDisclaimerBanner()
             }
+            if (drugs.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "نمایش ${drugs.size} دارو در بانک آفلاین",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .padding(horizontal = 4.dp)
+                            .testTag("drugs_count_label")
+                    )
+                }
+            }
             if (drugs.isEmpty()) {
                 item {
                     EmptyStatePanel(
@@ -186,7 +203,7 @@ private fun InteractionCheckerLaunchCard(onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Text(
-                    text = "بررسی تداخلات بین دو یا چند دارو + تحلیل هوشمند",
+                    text = "بررسی آفلاین تداخلات دارویی + تحلیل هوشمند",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
                 )
@@ -495,6 +512,39 @@ fun InteractionCheckerScreen(
 ) {
     BackHandler(onBack = onBack)
 
+    var pickerQuery by rememberSaveable { mutableStateOf("") }
+    val selectedDrugs = remember(allDrugs, selectedDrugIds) {
+        allDrugs.filter { it.id in selectedDrugIds }
+    }
+    val matchingUnselected = remember(allDrugs, selectedDrugIds, pickerQuery) {
+        val q = pickerQuery.trim().lowercase()
+        val candidates = allDrugs.filter { it.id !in selectedDrugIds }
+        if (q.isEmpty()) {
+            candidates.take(24)
+        } else {
+            candidates.filter {
+                it.nameFa.lowercase().contains(q) ||
+                    it.latinName.lowercase().contains(q) ||
+                    it.brandExamplesFa.lowercase().contains(q) ||
+                    it.category.labelFa.lowercase().contains(q)
+            }.take(40)
+        }
+    }
+    val totalMatchingCount = remember(allDrugs, selectedDrugIds, pickerQuery) {
+        val q = pickerQuery.trim().lowercase()
+        val candidates = allDrugs.filter { it.id !in selectedDrugIds }
+        if (q.isEmpty()) {
+            candidates.size
+        } else {
+            candidates.count {
+                it.nameFa.lowercase().contains(q) ||
+                    it.latinName.lowercase().contains(q) ||
+                    it.brandExamplesFa.lowercase().contains(q) ||
+                    it.category.labelFa.lowercase().contains(q)
+            }
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -544,30 +594,83 @@ fun InteractionCheckerScreen(
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    text = "انتخاب داروها (${selectedDrugIds.size} مورد انتخاب‌شده)",
+                    text = "انتخاب داروها (${selectedDrugIds.size} مورد انتخاب‌شده از ${allDrugs.size} دارو)",
                     style = MaterialTheme.typography.titleSmall
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    allDrugs.forEach { drug ->
-                        val isSelected = drug.id in selectedDrugIds
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { onToggleDrug(drug.id) },
-                            label = {
-                                Text(
-                                    text = "${drug.nameFa} (${drug.latinName.substringBefore(" ")})",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ),
-                            modifier = Modifier.testTag("interaction_chip_${drug.id}")
+                NabzYarSearchBar(
+                    query = pickerQuery,
+                    onQueryChange = { pickerQuery = it },
+                    placeholder = "جستجوی نام فارسی یا لاتین دارو برای افزودن...",
+                    testTag = "interaction_search_input"
+                )
+                if (selectedDrugs.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "داروهای انتخاب‌شده:",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        selectedDrugs.forEach { drug ->
+                            FilterChip(
+                                selected = true,
+                                onClick = { onToggleDrug(drug.id) },
+                                label = {
+                                    Text(
+                                        text = "${drug.nameFa} (${drug.latinName.substringBefore(" ")})",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
+                                modifier = Modifier.testTag("interaction_chip_${drug.id}")
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                if (matchingUnselected.isEmpty() && pickerQuery.isNotBlank()) {
+                    Text(
+                        text = "دارویی با این عبارت یافت نشد.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        matchingUnselected.forEach { drug ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { onToggleDrug(drug.id) },
+                                label = {
+                                    Text(
+                                        text = "${drug.nameFa} (${drug.latinName.substringBefore(" ")})",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
+                                modifier = Modifier.testTag("interaction_chip_${drug.id}")
+                            )
+                        }
+                    }
+                    if (totalMatchingCount > matchingUnselected.size) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "برای مشاهده ${totalMatchingCount - matchingUnselected.size} داروی دیگر، نام دارو را در کادر جستجو تایپ کنید.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
