@@ -4,8 +4,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AiMedicalRepository
+import com.example.data.LocalHealthRepository
 import com.example.data.MedicalCatalogRepository
-import com.example.data.UserCloudRepository
 import com.example.model.AiTriageResult
 import com.example.model.BodySystem
 import com.example.model.BookmarkItem
@@ -17,7 +17,6 @@ import com.example.model.DrugInfo
 import com.example.model.MedicationReminder
 import com.example.model.ResolvedInteraction
 import com.example.model.SymptomLog
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,6 +30,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
+import java.net.UnknownHostException
 
 sealed interface CloudListState<out T> {
     data object Loading : CloudListState<Nothing>
@@ -54,10 +55,9 @@ sealed interface AiInteractionUiState {
 }
 
 class NabzYarViewModel(
-    private val cloudRepository: UserCloudRepository,
+    private val localRepository: LocalHealthRepository,
     private val catalogRepository: MedicalCatalogRepository,
-    private val aiRepository: AiMedicalRepository,
-    private val currentUserId: String
+    private val aiRepository: AiMedicalRepository
 ) : ViewModel() {
 
     private val _symptomQuery = MutableStateFlow("")
@@ -126,12 +126,12 @@ class NabzYarViewModel(
     val toastMessage = _toastMessage.asSharedFlow()
 
     val bookmarksState: StateFlow<CloudListState<List<BookmarkItem>>> =
-        cloudRepository.observeBookmarks(currentUserId)
+        localRepository.observeBookmarks()
             .map<List<BookmarkItem>, CloudListState<List<BookmarkItem>>> { CloudListState.Success(it) }
             .catch { error ->
-                val firestoreError = unwrapFirestoreErrorOrRethrowCancellation(error)
-                Log.w(TAG, "Error observing bookmarks", firestoreError)
-                emit(CloudListState.Error(firestoreError.localizedMessage ?: "خطا در دریافت نشان‌شده‌ها"))
+                if (error is CancellationException) throw error
+                Log.w(TAG, "Error observing bookmarks", error)
+                emit(CloudListState.Error(error.localizedMessage ?: "خطا در خواندن نشان‌شده‌ها"))
             }
             .stateIn(
                 scope = viewModelScope,
@@ -140,12 +140,12 @@ class NabzYarViewModel(
             )
 
     val remindersState: StateFlow<CloudListState<List<MedicationReminder>>> =
-        cloudRepository.observeReminders(currentUserId)
+        localRepository.observeReminders()
             .map<List<MedicationReminder>, CloudListState<List<MedicationReminder>>> { CloudListState.Success(it) }
             .catch { error ->
-                val firestoreError = unwrapFirestoreErrorOrRethrowCancellation(error)
-                Log.w(TAG, "Error observing reminders", firestoreError)
-                emit(CloudListState.Error(firestoreError.localizedMessage ?: "خطا در دریافت یادآورهای دارو"))
+                if (error is CancellationException) throw error
+                Log.w(TAG, "Error observing reminders", error)
+                emit(CloudListState.Error(error.localizedMessage ?: "خطا در خواندن یادآورهای دارو"))
             }
             .stateIn(
                 scope = viewModelScope,
@@ -154,28 +154,18 @@ class NabzYarViewModel(
             )
 
     val symptomLogsState: StateFlow<CloudListState<List<SymptomLog>>> =
-        cloudRepository.observeSymptomLogs(currentUserId)
+        localRepository.observeSymptomLogs()
             .map<List<SymptomLog>, CloudListState<List<SymptomLog>>> { CloudListState.Success(it) }
             .catch { error ->
-                val firestoreError = unwrapFirestoreErrorOrRethrowCancellation(error)
-                Log.w(TAG, "Error observing symptom logs", firestoreError)
-                emit(CloudListState.Error(firestoreError.localizedMessage ?: "خطا در دریافت سوابق تحلیل علایم"))
+                if (error is CancellationException) throw error
+                Log.w(TAG, "Error observing symptom logs", error)
+                emit(CloudListState.Error(error.localizedMessage ?: "خطا در خواندن سوابق تحلیل علایم"))
             }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
                 initialValue = CloudListState.Loading
             )
-
-    private fun unwrapFirestoreErrorOrRethrowCancellation(error: Throwable): Throwable {
-        val firestoreError = generateSequence(error) { it.cause }
-            .filterIsInstance<FirebaseFirestoreException>()
-            .firstOrNull()
-        if (firestoreError == null && error is CancellationException) {
-            throw error
-        }
-        return firestoreError ?: error
-    }
 
     fun getConditionById(id: String): DiseaseCondition? = catalogRepository.getConditionById(id)
 
@@ -208,6 +198,17 @@ class NabzYarViewModel(
         _aiInteractionState.value = AiInteractionUiState.Idle
     }
 
+    private fun formatAiErrorMessage(e: Exception, defaultMsg: String): String {
+        val hasNetworkCause = generateSequence<Throwable>(e) { it.cause }
+            .any { it is UnknownHostException || it is IOException }
+        val lower = e.message.orEmpty().lowercase()
+        return if (hasNetworkCause || "network" in lower || "unable to resolve host" in lower || "failed to connect" in lower) {
+            "اتصال اینترنت برقرار نیست؛ بخش‌های علایم، بانک داروها، تداخلات و یادآور دارو کاملاً آفلاین کار می‌کنند و دستیار هوشمند نیازمند اینترنت است."
+        } else {
+            e.localizedMessage ?: defaultMsg
+        }
+    }
+
     fun analyzeSelectedInteractionsWithAi() {
         val selected = allDrugs.filter { it.id in _selectedInteractionDrugIds.value }
         if (selected.size < 2) {
@@ -234,7 +235,7 @@ class NabzYarViewModel(
             } catch (e: Exception) {
                 Log.e(TAG, "AI drug interaction analysis failed", e)
                 _aiInteractionState.value = AiInteractionUiState.Error(
-                    e.localizedMessage ?: "خطا در تحلیل هوشمند تداخل دارویی"
+                    formatAiErrorMessage(e, "خطا در تحلیل هوشمند تداخل دارویی")
                 )
             }
         }
@@ -263,21 +264,21 @@ class NabzYarViewModel(
             } catch (e: Exception) {
                 Log.e(TAG, "AI symptom triage failed", e)
                 _aiTriageState.value = AiTriageUiState.Error(
-                    e.localizedMessage ?: "خطا در تحلیل هوشمند علایم"
+                    formatAiErrorMessage(e, "خطا در تحلیل هوشمند علایم")
                 )
             }
         }
     }
 
-    fun saveCurrentTriageToCloud() {
+    fun saveCurrentTriageToLocal() {
         val current = _aiTriageState.value as? AiTriageUiState.Success ?: return
         if (current.saved) return
         viewModelScope.launch {
             val summary = current.symptomsInput.take(600)
-            cloudRepository.saveSymptomLog(currentUserId, summary, current.result)
+            localRepository.saveSymptomLog(summary, current.result)
                 .onSuccess {
                     _aiTriageState.value = current.copy(saved = true)
-                    _toastMessage.tryEmit("تحلیل علایم در سوابق ابری شما ذخیره شد.")
+                    _toastMessage.tryEmit("تحلیل علایم روی دستگاه ذخیره شد.")
                 }
                 .onFailure { error ->
                     _toastMessage.tryEmit(error.localizedMessage ?: "خطا در ذخیره تحلیل علایم")
@@ -322,7 +323,7 @@ class NabzYarViewModel(
                 Log.e(TAG, "AI medical chat failed", e)
                 _streamingChatReply.value = null
                 _isChatSending.value = false
-                _chatError.value = e.localizedMessage ?: "خطا در گفتگو با دستیار هوشمند"
+                _chatError.value = formatAiErrorMessage(e, "خطا در گفتگو با دستیار هوشمند")
             }
         }
     }
@@ -335,8 +336,7 @@ class NabzYarViewModel(
 
     fun toggleConditionBookmark(condition: DiseaseCondition, currentlyBookmarked: Boolean) {
         viewModelScope.launch {
-            cloudRepository.toggleBookmark(
-                userId = currentUserId,
+            localRepository.toggleBookmark(
                 targetId = condition.id,
                 type = BookmarkType.CONDITION,
                 titleFa = condition.nameFa,
@@ -353,8 +353,7 @@ class NabzYarViewModel(
 
     fun toggleDrugBookmark(drug: DrugInfo, currentlyBookmarked: Boolean) {
         viewModelScope.launch {
-            cloudRepository.toggleBookmark(
-                userId = currentUserId,
+            localRepository.toggleBookmark(
                 targetId = drug.id,
                 type = BookmarkType.DRUG,
                 titleFa = drug.nameFa,
@@ -371,8 +370,7 @@ class NabzYarViewModel(
 
     fun removeBookmark(bookmark: BookmarkItem) {
         viewModelScope.launch {
-            cloudRepository.toggleBookmark(
-                userId = currentUserId,
+            localRepository.toggleBookmark(
                 targetId = bookmark.targetId,
                 type = BookmarkType.fromRaw(bookmark.itemType),
                 titleFa = bookmark.titleFa,
@@ -395,8 +393,7 @@ class NabzYarViewModel(
         onScheduled: (MedicationReminder) -> Unit
     ) {
         viewModelScope.launch {
-            cloudRepository.addReminder(
-                userId = currentUserId,
+            localRepository.addReminder(
                 drugNameFa = drugNameFa,
                 latinName = latinName,
                 dosageNote = dosageNote,
@@ -405,7 +402,7 @@ class NabzYarViewModel(
                 frequencyLabel = frequencyLabel
             ).onSuccess { reminder ->
                 onScheduled(reminder)
-                _toastMessage.tryEmit("یادآور دارو ثبت و همگام‌سازی شد.")
+                _toastMessage.tryEmit("یادآور دارو روی دستگاه ثبت شد.")
             }.onFailure { error ->
                 _toastMessage.tryEmit(error.localizedMessage ?: "خطا در ثبت یادآور")
             }
@@ -414,7 +411,7 @@ class NabzYarViewModel(
 
     fun toggleReminder(reminder: MedicationReminder, enabled: Boolean, onUpdated: (MedicationReminder) -> Unit) {
         viewModelScope.launch {
-            cloudRepository.toggleReminderEnabled(currentUserId, reminder.id, enabled)
+            localRepository.toggleReminderEnabled(reminder.id, enabled)
                 .onSuccess {
                     onUpdated(reminder.copy(enabled = enabled))
                 }
@@ -426,7 +423,7 @@ class NabzYarViewModel(
 
     fun deleteReminder(reminderId: String, onDeleted: () -> Unit) {
         viewModelScope.launch {
-            cloudRepository.deleteReminder(currentUserId, reminderId)
+            localRepository.deleteReminder(reminderId)
                 .onSuccess {
                     onDeleted()
                     _toastMessage.tryEmit("یادآور حذف شد.")
@@ -439,7 +436,7 @@ class NabzYarViewModel(
 
     fun deleteSymptomLog(logId: String) {
         viewModelScope.launch {
-            cloudRepository.deleteSymptomLog(currentUserId, logId)
+            localRepository.deleteSymptomLog(logId)
                 .onSuccess { _toastMessage.tryEmit("سابقه حذف شد.") }
                 .onFailure { error ->
                     _toastMessage.tryEmit(error.localizedMessage ?: "خطا در حذف سابقه")

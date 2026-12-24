@@ -319,7 +319,7 @@ private fun RemindersListTab(
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "با زدن دکمه + می‌توانید زمان مصرف داروهای خود را ثبت و با حساب گوگل همگام‌سازی کنید.",
+                                    text = "با زدن دکمه + می‌توانید زمان مصرف داروهای خود را به‌صورت آفلاین روی گوشی ثبت کنید.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -531,7 +531,7 @@ private fun SymptomHistoryTab(
                         EmptyStatePanel(
                             icon = Icons.Outlined.History,
                             title = "سابقه‌ای ذخیره نشده است",
-                            subtitle = "پس از بررسی علایم در بخش دستیار هوشمند، می‌توانید نتیجه را در حساب گوگل ذخیره کنید."
+                            subtitle = "پس از بررسی علایم در بخش دستیار هوشمند، می‌توانید نتیجه را روی دستگاه ذخیره کنید."
                         )
                     }
                 } else {

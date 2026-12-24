@@ -1,11 +1,5 @@
 package com.example.model
 
-import androidx.annotation.Keep
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
-import com.google.firebase.firestore.IgnoreExtraProperties
-import com.google.firebase.firestore.ServerTimestamp
-
 enum class BookmarkType {
     DRUG,
     CONDITION;
@@ -27,24 +21,18 @@ enum class UrgencyLevel(val labelFa: String) {
     }
 }
 
-@Keep
-@IgnoreExtraProperties
 data class BookmarkItem(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "",
     val targetId: String = "",
     val itemType: String = BookmarkType.DRUG.name,
     val titleFa: String = "",
     val subtitleLatin: String = "",
     val categoryFa: String = "",
-    @ServerTimestamp val createdAt: Timestamp? = null
+    val createdAtMillis: Long = 0L
 )
 
-@Keep
-@IgnoreExtraProperties
 data class MedicationReminder(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "",
     val drugNameFa: String = "",
     val latinName: String = "",
     val dosageNote: String = "",
@@ -52,15 +40,12 @@ data class MedicationReminder(
     val minute: Long = 0L,
     val frequencyLabel: String = "",
     val enabled: Boolean = true,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    val createdAtMillis: Long = 0L,
+    val updatedAtMillis: Long = 0L
 )
 
-@Keep
-@IgnoreExtraProperties
 data class SymptomLog(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "",
     val symptomsSummary: String = "",
     val urgencyLevel: String = UrgencyLevel.SOON.name,
     val urgencyLabelFa: String = "",
@@ -68,7 +53,7 @@ data class SymptomLog(
     val redFlags: List<String> = emptyList(),
     val recommendedSpecialist: String = "",
     val selfCareAdvice: String = "",
-    @ServerTimestamp val createdAt: Timestamp? = null
+    val createdAtMillis: Long = 0L
 )
 
 data class AiTriageResult(

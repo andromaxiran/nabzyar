@@ -8,14 +8,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmarks
@@ -23,11 +25,10 @@ import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.Logout
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,10 +48,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -58,26 +57,22 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.data.AiMedicalRepository
+import com.example.data.LocalHealthRepository
 import com.example.data.MedicalCatalogRepository
-import com.example.data.UserCloudRepository
-import com.example.firebase.authStateFlow
 import com.example.firebase.configureAppCheck
-import com.example.firebase.createCredentialManagerSafely
-import com.example.firebase.signOutFromGoogle
 import com.example.model.BookmarkType
 import com.example.model.DiseaseCondition
 import com.example.model.DrugInfo
 import com.example.reminders.ReminderScheduler
 import com.example.ui.screens.AssistantScreen
-import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ConditionDetailScreen
 import com.example.ui.screens.DrugDetailScreen
 import com.example.ui.screens.DrugsExplorerScreen
@@ -87,11 +82,6 @@ import com.example.ui.screens.SymptomsExplorerScreen
 import com.example.ui.theme.NabzYarTheme
 import com.example.viewmodel.CloudListState
 import com.example.viewmodel.NabzYarViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
-import com.google.firebase.firestore.FirebaseFirestore
 
 private enum class MainTab(
     val titleRes: Int,
@@ -123,51 +113,28 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppContent()
+                    NabzYarApp()
                 }
             }
         }
     }
 }
 
-@Composable
-fun AppContent(auth: FirebaseAuth? = remember { runCatching { Firebase.auth }.getOrNull() }) {
-    if (auth == null) {
-        AuthScreen(onAuthSuccess = {})
-        return
-    }
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    val user = currentUser
-    if (user == null) {
-        AuthScreen(onAuthSuccess = {})
-    } else {
-        key(user.uid) {
-            AuthenticatedNabzYarApp(user = user)
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AuthenticatedNabzYarApp(user: FirebaseUser) {
+fun NabzYarApp() {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { createCredentialManagerSafely(context) }
 
     val viewModel: NabzYarViewModel = viewModel(
-        key = user.uid,
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
                 NabzYarViewModel(
-                    cloudRepository = UserCloudRepository(db = db),
+                    localRepository = LocalHealthRepository(app),
                     catalogRepository = MedicalCatalogRepository(),
-                    aiRepository = AiMedicalRepository(),
-                    currentUserId = user.uid
+                    aiRepository = AiMedicalRepository()
                 )
             }
         }
@@ -176,7 +143,7 @@ private fun AuthenticatedNabzYarApp(user: FirebaseUser) {
     var activeTab by rememberSaveable { mutableStateOf(MainTab.SYMPTOMS) }
     var activeOverlay by remember { mutableStateOf<DetailOverlay?>(null) }
     var prefillDrugForReminder by remember { mutableStateOf<DrugInfo?>(null) }
-    var showAccountDialog by remember { mutableStateOf(false) }
+    var showAboutDialog by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -249,18 +216,20 @@ private fun AuthenticatedNabzYarApp(user: FirebaseUser) {
                                 Text(
                                     text = stringResource(activeTab.titleRes),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         },
                         actions = {
                             IconButton(
-                                onClick = { showAccountDialog = true },
-                                modifier = Modifier.testTag("account_menu_button")
+                                onClick = { showAboutDialog = true },
+                                modifier = Modifier.testTag("about_app_button")
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Logout,
-                                    contentDescription = stringResource(R.string.auth_sign_out),
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = stringResource(R.string.about_app_title),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -416,7 +385,7 @@ private fun AuthenticatedNabzYarApp(user: FirebaseUser) {
                                     isChatSending = isChatSending,
                                     chatError = chatError,
                                     onAnalyzeSymptoms = viewModel::analyzeSymptomsWithAi,
-                                    onSaveTriageLog = viewModel::saveCurrentTriageToCloud,
+                                    onSaveTriageLog = viewModel::saveCurrentTriageToLocal,
                                     onSendChatMessage = viewModel::sendChatMessage,
                                     onClearChat = viewModel::clearChatHistory
                                 )
@@ -455,44 +424,51 @@ private fun AuthenticatedNabzYarApp(user: FirebaseUser) {
         }
     }
 
-    if (showAccountDialog) {
+    if (showAboutDialog) {
         AlertDialog(
-            onDismissRequest = { showAccountDialog = false },
-            title = { Text("حساب کاربری گوگل") },
+            onDismissRequest = { showAboutDialog = false },
+            title = {
+                Text(
+                    text = stringResource(R.string.about_app_title),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            },
             text = {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = user.displayName ?: "کاربر نبض‌یار",
-                        style = MaterialTheme.typography.titleMedium
+                        text = stringResource(R.string.app_tagline),
+                        style = MaterialTheme.typography.bodyMedium
                     )
-                    if (!user.email.isNullOrBlank()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(
-                            text = user.email.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(R.string.creator_credit),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.padding(top = 8.dp))
                     Text(
-                        text = "تمام نشان‌شده‌ها، یادآورهای دارو و سوابق تحلیل علایم به‌صورت امن در حساب شما همگام‌سازی می‌شوند.",
-                        style = MaterialTheme.typography.bodySmall
+                        text = stringResource(R.string.about_app_offline_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(R.string.medical_disclaimer_short),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        showAccountDialog = false
-                        signOutFromGoogle(credentialManager = credentialManager, scope = scope)
-                    },
-                    modifier = Modifier.testTag("confirm_sign_out_button")
+                TextButton(
+                    onClick = { showAboutDialog = false },
+                    modifier = Modifier.testTag("about_dialog_close_button")
                 ) {
-                    Text(stringResource(R.string.auth_sign_out))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAccountDialog = false }) {
-                    Text("بستن")
+                    Text(stringResource(R.string.close))
                 }
             }
         )

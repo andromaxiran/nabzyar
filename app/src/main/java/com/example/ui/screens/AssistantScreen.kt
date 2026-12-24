@@ -392,7 +392,7 @@ private fun SymptomTriageContent(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (triageState.saved) "در سوابق ابری ذخیره شد" else stringResource(R.string.ai_triage_save_btn))
+                    Text(if (triageState.saved) "در سوابق دستگاه ذخیره شد" else stringResource(R.string.ai_triage_save_btn))
                 }
             }
             is AiTriageUiState.Error -> {
