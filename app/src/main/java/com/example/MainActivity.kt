@@ -70,6 +70,7 @@ import com.example.data.MedicalCatalogRepository
 import com.example.data.UserCloudRepository
 import com.example.firebase.authStateFlow
 import com.example.firebase.configureAppCheck
+import com.example.firebase.createCredentialManagerSafely
 import com.example.firebase.signOutFromGoogle
 import com.example.model.BookmarkType
 import com.example.model.DiseaseCondition
@@ -115,7 +116,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Configure Firebase App Check before Compose UI or ViewModels initialize.
         configureAppCheck(this, intent)
-        enableEdgeToEdge()
+        runCatching { enableEdgeToEdge() }
         setContent {
             NabzYarTheme {
                 Surface(
@@ -130,7 +131,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AppContent(auth: FirebaseAuth = Firebase.auth) {
+fun AppContent(auth: FirebaseAuth? = remember { runCatching { Firebase.auth }.getOrNull() }) {
+    if (auth == null) {
+        AuthScreen(onAuthSuccess = {})
+        return
+    }
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     val user = currentUser
     if (user == null) {
@@ -147,7 +152,7 @@ fun AppContent(auth: FirebaseAuth = Firebase.auth) {
 private fun AuthenticatedNabzYarApp(user: FirebaseUser) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val credentialManager = remember(context) { createCredentialManagerSafely(context) }
 
     val viewModel: NabzYarViewModel = viewModel(
         key = user.uid,
@@ -334,7 +339,7 @@ private fun AuthenticatedNabzYarApp(user: FirebaseUser) {
                                     onBack = { activeOverlay = null }
                                 )
                             } else {
-                                activeOverlay = null
+                                LaunchedEffect(overlay.conditionId) { activeOverlay = null }
                             }
                         }
                         is DetailOverlay.Drug -> {
@@ -359,7 +364,7 @@ private fun AuthenticatedNabzYarApp(user: FirebaseUser) {
                                     onBack = { activeOverlay = null }
                                 )
                             } else {
-                                activeOverlay = null
+                                LaunchedEffect(overlay.drugId) { activeOverlay = null }
                             }
                         }
                         is DetailOverlay.InteractionChecker -> {

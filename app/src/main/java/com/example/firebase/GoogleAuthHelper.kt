@@ -9,7 +9,11 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -37,6 +41,20 @@ tailrec fun Context?.findActivity(): Activity? = when (this) {
     else -> null
 }
 
+fun isGooglePlayServicesAvailable(context: Context): Boolean = try {
+    GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+} catch (t: Throwable) {
+    Log.w(AUTH_TAG, "Unable to query Google Play Services availability", t)
+    false
+}
+
+fun createCredentialManagerSafely(context: Context): CredentialManager? = try {
+    CredentialManager.create(context)
+} catch (t: Throwable) {
+    Log.w(AUTH_TAG, "CredentialManager unavailable on this device", t)
+    null
+}
+
 fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
     val listener = FirebaseAuth.AuthStateListener { auth ->
         trySend(auth.currentUser)
@@ -47,13 +65,22 @@ fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
 
 fun attemptAutoSignIn(
     context: Context,
-    credentialManager: CredentialManager,
+    credentialManager: CredentialManager?,
     onAuthSuccess: () -> Unit,
     onUnauthenticated: () -> Unit,
     scope: CoroutineScope
 ) {
-    if (Firebase.auth.currentUser != null) {
+    val currentUser = try {
+        Firebase.auth.currentUser
+    } catch (_: Throwable) {
+        null
+    }
+    if (currentUser != null) {
         onAuthSuccess()
+        return
+    }
+    if (credentialManager == null || !isGooglePlayServicesAvailable(context)) {
+        onUnauthenticated()
         return
     }
     val activity = context.findActivity() ?: run {
@@ -61,19 +88,25 @@ fun attemptAutoSignIn(
         return
     }
     val clientId = try {
-        context.resources.getIdentifier("default_web_client_id", "string", context.packageName).takeIf { it != 0 }?.let(context::getString) ?: throw IllegalStateException("default_web_client_id resource is missing")
-    } catch (_: Exception) {
+        context.getString(R.string.default_web_client_id)
+    } catch (_: Throwable) {
         onUnauthenticated()
         return
     }
-    val googleIdOption = GetGoogleIdOption.Builder()
-        .setFilterByAuthorizedAccounts(true)
-        .setServerClientId(clientId)
-        .setAutoSelectEnabled(true)
-        .build()
-    val request = GetCredentialRequest.Builder()
-        .addCredentialOption(googleIdOption)
-        .build()
+    val request = try {
+        val googleIdOption = GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(true)
+            .setServerClientId(clientId)
+            .setAutoSelectEnabled(true)
+            .build()
+        GetCredentialRequest.Builder()
+            .addCredentialOption(googleIdOption)
+            .build()
+    } catch (t: Throwable) {
+        Log.w(AUTH_TAG, "Failed to build auto sign-in request", t)
+        onUnauthenticated()
+        return
+    }
     scope.launch {
         try {
             val cred = credentialManager.getCredential(activity, request).credential
@@ -86,7 +119,8 @@ fun attemptAutoSignIn(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (t: Throwable) {
+            Log.w(AUTH_TAG, "Auto sign-in skipped: ${t.message}")
             onUnauthenticated()
         }
     }
@@ -94,26 +128,36 @@ fun attemptAutoSignIn(
 
 fun onGoogleSignInClicked(
     context: Context,
-    credentialManager: CredentialManager,
+    credentialManager: CredentialManager?,
     onAuthSuccess: () -> Unit,
     onAuthError: (String) -> Unit,
     scope: CoroutineScope,
     onAuthCancelled: () -> Unit = {}
 ) {
+    if (credentialManager == null || !isGooglePlayServicesAvailable(context)) {
+        onAuthError("سرویس‌های گوگل (Google Play Services) روی این گوشی فعال نیست. در گوشی‌های هوآوی برای ورود با حساب گوگل لازم است سرویس گوگل یا GBox فعال باشد.")
+        return
+    }
     val activity = context.findActivity() ?: run {
         onAuthError("امکان باز کردن پنجره ورود بدون صفحه فعال وجود ندارد.")
         return
     }
     val clientId = try {
-        context.resources.getIdentifier("default_web_client_id", "string", context.packageName).takeIf { it != 0 }?.let(context::getString) ?: throw IllegalStateException("default_web_client_id resource is missing")
-    } catch (_: Exception) {
+        context.getString(R.string.default_web_client_id)
+    } catch (_: Throwable) {
         onAuthError("شناسه کلاینت گوگل (default_web_client_id) یافت نشد.")
         return
     }
-    val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
-    val request = GetCredentialRequest.Builder()
-        .addCredentialOption(signInOption)
-        .build()
+    val request = try {
+        val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
+        GetCredentialRequest.Builder()
+            .addCredentialOption(signInOption)
+            .build()
+    } catch (t: Throwable) {
+        Log.e(AUTH_TAG, "Failed to build Google Sign-In request", t)
+        onAuthError("سرویس ورود گوگل روی این دستگاه پشتیبانی نمی‌شود.")
+        return
+    }
     scope.launch {
         try {
             val cred = credentialManager.getCredential(activity, request).credential
@@ -129,26 +173,36 @@ fun onGoogleSignInClicked(
             onAuthCancelled()
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
-            Log.e(AUTH_TAG, "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "خطا در ورود با حساب گوگل")
+        } catch (e: NoCredentialException) {
+            Log.w(AUTH_TAG, "No Google credential found on device", e)
+            onAuthError("حساب گوگلی روی گوشی ثبت نشده است. ابتدا در تنظیمات دستگاه وارد حساب گوگل شوید.")
+        } catch (e: GetCredentialProviderConfigurationException) {
+            Log.e(AUTH_TAG, "Credential provider configuration unavailable", e)
+            onAuthError("سرویس ورود گوگل (Google Play Services) روی این گوشی در دسترس یا به‌روز نیست.")
+        } catch (t: Throwable) {
+            Log.e(AUTH_TAG, "Google Sign-In failed", t)
+            onAuthError(t.localizedMessage ?: "خطا در ورود با حساب گوگل")
         }
     }
 }
 
 fun signOutFromGoogle(
-    credentialManager: CredentialManager,
+    credentialManager: CredentialManager?,
     scope: CoroutineScope,
     onSignOutComplete: () -> Unit = {}
 ) {
     scope.launch {
         withContext(NonCancellable) {
             try {
-                credentialManager.clearCredentialState(ClearCredentialStateRequest())
-            } catch (e: Exception) {
-                Log.w(AUTH_TAG, "Failed to clear credential state: ${e.message}")
+                credentialManager?.clearCredentialState(ClearCredentialStateRequest())
+            } catch (t: Throwable) {
+                Log.w(AUTH_TAG, "Failed to clear credential state: ${t.message}")
             } finally {
-                Firebase.auth.signOut()
+                try {
+                    Firebase.auth.signOut()
+                } catch (t: Throwable) {
+                    Log.w(AUTH_TAG, "Firebase signOut failed: ${t.message}")
+                }
                 onSignOutComplete()
             }
         }

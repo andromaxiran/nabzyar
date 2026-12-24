@@ -108,9 +108,11 @@ fun SavedAndRemindersScreen(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Reminders, 1 = Bookmarks, 2 = History
     var showAddReminderDialog by rememberSaveable { mutableStateOf(false) }
 
-    if (prefillDrugForReminder != null) {
-        selectedTab = 0
-        showAddReminderDialog = true
+    androidx.compose.runtime.LaunchedEffect(prefillDrugForReminder) {
+        if (prefillDrugForReminder != null) {
+            selectedTab = 0
+            showAddReminderDialog = true
+        }
     }
 
     var hasNotificationPermission by remember {

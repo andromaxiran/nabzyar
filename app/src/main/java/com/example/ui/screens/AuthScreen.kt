@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.firebase.attemptAutoSignIn
+import com.example.firebase.createCredentialManagerSafely
+import com.example.firebase.isGooglePlayServicesAvailable
 import com.example.firebase.onGoogleSignInClicked
 import com.example.ui.components.MedicalDisclaimerBanner
 
@@ -63,10 +65,16 @@ fun AuthScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val credentialManager = remember(context) { createCredentialManagerSafely(context) }
+    val hasGms = remember(context) { isGooglePlayServicesAvailable(context) }
 
     var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember(hasGms) {
+        mutableStateOf(
+            if (hasGms) null
+            else "روی این گوشی سرویس‌های گوگل (Google Play Services) فعال نیست. در گوشی‌های هوآوی برای ورود و همگام‌سازی ابری لازم است GBox یا سرویس گوگل فعال باشد."
+        )
+    }
 
     LaunchedEffect(Unit) {
         attemptAutoSignIn(

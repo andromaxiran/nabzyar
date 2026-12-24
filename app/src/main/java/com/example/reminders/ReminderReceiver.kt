@@ -82,7 +82,7 @@ class ReminderReceiver : BroadcastReceiver() {
             }
 
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(dosageNote.ifBlank { "زمان مصرف داروی شما فرا رسیده است." })
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
