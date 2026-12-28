@@ -31,16 +31,21 @@ class MedicalCatalogRepository {
         }
     }
 
-    fun filterDrugs(query: String, category: DrugCategory): List<DrugInfo> {
+    fun filterDrugs(
+        query: String,
+        category: DrugCategory,
+        onlyHighRisk: Boolean = false
+    ): List<DrugInfo> {
         val trimmed = query.trim().lowercase()
         return DrugsCatalogData.drugs.filter { drug ->
+            val matchesRisk = !onlyHighRisk || drug.isHighRisk
             val matchesCategory = category == DrugCategory.ALL || drug.category == category
             val matchesQuery = trimmed.isEmpty() ||
                 drug.nameFa.lowercase().contains(trimmed) ||
                 drug.latinName.lowercase().contains(trimmed) ||
                 drug.brandExamplesFa.lowercase().contains(trimmed) ||
                 drug.indicationsFa.lowercase().contains(trimmed)
-            matchesCategory && matchesQuery
+            matchesRisk && matchesCategory && matchesQuery
         }
     }
 

@@ -153,6 +153,7 @@ fun NabzYarApp() {
 
     val drugQuery by viewModel.drugQuery.collectAsStateWithLifecycle()
     val selectedDrugCategory by viewModel.selectedDrugCategory.collectAsStateWithLifecycle()
+    val onlyHighRiskDrugs by viewModel.onlyHighRiskDrugs.collectAsStateWithLifecycle()
     val filteredDrugs by viewModel.filteredDrugs.collectAsStateWithLifecycle()
 
     val selectedInteractionDrugIds by viewModel.selectedInteractionDrugIds.collectAsStateWithLifecycle()
@@ -366,10 +367,13 @@ fun NabzYarApp() {
                                 MainTab.DRUGS -> DrugsExplorerScreen(
                                     query = drugQuery,
                                     selectedCategory = selectedDrugCategory,
+                                    onlyHighRisk = onlyHighRiskDrugs,
+                                    highRiskCount = viewModel.highRiskDrugCount,
                                     drugs = filteredDrugs,
                                     bookmarkedIds = bookmarkedDrugIds,
                                     onQueryChange = viewModel::updateDrugQuery,
                                     onSelectCategory = viewModel::selectDrugCategory,
+                                    onToggleHighRisk = viewModel::toggleOnlyHighRiskDrugs,
                                     onDrugClick = { drug: DrugInfo ->
                                         activeOverlay = DetailOverlay.Drug(drug.id)
                                     },

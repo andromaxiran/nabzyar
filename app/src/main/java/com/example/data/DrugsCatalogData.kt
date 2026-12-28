@@ -6,6 +6,7 @@ import com.example.data.drugs.antibioticDrugs
 import com.example.data.drugs.cardioDrugs
 import com.example.data.drugs.drugInteractionsList
 import com.example.data.drugs.gastroDrugs
+import com.example.data.drugs.highRiskDrugReasonsFa
 import com.example.data.drugs.metabolicDrugs
 import com.example.data.drugs.neuroPsychDrugs
 import com.example.data.drugs.supplementsAndOtherDrugs
@@ -22,6 +23,13 @@ internal object DrugsCatalogData {
         addAll(allergyAndRespDrugs)
         addAll(neuroPsychDrugs)
         addAll(supplementsAndOtherDrugs)
+    }.map { drug ->
+        val reason = highRiskDrugReasonsFa[drug.id]
+        if (reason != null) {
+            drug.copy(isHighRisk = true, highRiskReasonFa = reason)
+        } else {
+            drug
+        }
     }
 
     val interactions: List<DrugInteractionRecord> = drugInteractionsList

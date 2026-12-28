@@ -81,9 +81,12 @@ class NabzYarViewModel(
     private val _selectedDrugCategory = MutableStateFlow(DrugCategory.ALL)
     val selectedDrugCategory: StateFlow<DrugCategory> = _selectedDrugCategory.asStateFlow()
 
+    private val _onlyHighRiskDrugs = MutableStateFlow(false)
+    val onlyHighRiskDrugs: StateFlow<Boolean> = _onlyHighRiskDrugs.asStateFlow()
+
     val filteredDrugs: StateFlow<List<DrugInfo>> =
-        combine(_drugQuery, _selectedDrugCategory) { query, category ->
-            catalogRepository.filterDrugs(query, category)
+        combine(_drugQuery, _selectedDrugCategory, _onlyHighRiskDrugs) { query, category, onlyHighRisk ->
+            catalogRepository.filterDrugs(query, category, onlyHighRisk)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -91,6 +94,7 @@ class NabzYarViewModel(
         )
 
     val allDrugs: List<DrugInfo> = catalogRepository.getAllDrugs()
+    val highRiskDrugCount: Int = allDrugs.count { it.isHighRisk }
 
     private val _selectedInteractionDrugIds = MutableStateFlow<Set<String>>(emptySet())
     val selectedInteractionDrugIds: StateFlow<Set<String>> = _selectedInteractionDrugIds.asStateFlow()
@@ -185,6 +189,10 @@ class NabzYarViewModel(
 
     fun selectDrugCategory(category: DrugCategory) {
         _selectedDrugCategory.value = category
+    }
+
+    fun toggleOnlyHighRiskDrugs() {
+        _onlyHighRiskDrugs.value = !_onlyHighRiskDrugs.value
     }
 
     fun toggleInteractionDrug(drugId: String) {

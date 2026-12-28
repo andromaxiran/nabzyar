@@ -137,4 +137,18 @@ class CatalogIntegrityTest {
         val byBrand = repo.filterDrugs("آملو", DrugCategory.CARDIO)
         assertTrue(byBrand.any { it.id == "amlodipine" })
     }
+
+    @Test
+    fun `high risk drug classification and filter are valid and complete`() {
+        val repo = MedicalCatalogRepository()
+        val highRisk = repo.filterDrugs("", DrugCategory.ALL, onlyHighRisk = true)
+        assertEquals(42, highRisk.size)
+        assertTrue(highRisk.all { it.isHighRisk && !it.highRiskReasonFa.isNullOrBlank() })
+
+        val highRiskIds = highRisk.map { it.id }.toSet()
+        listOf("warfarin", "digoxin", "insulin_glargine", "tramadol", "alprazolam", "prednisolone", "colchicine", "sildenafil", "lamotrigine").forEach { id ->
+            assertTrue("Expected $id to be flagged as high risk", id in highRiskIds)
+        }
+        assertFalse("Expected acetaminophen not to be flagged as high risk", "acetaminophen" in highRiskIds)
+    }
 }

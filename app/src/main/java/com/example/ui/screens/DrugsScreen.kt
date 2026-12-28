@@ -82,10 +82,13 @@ import com.example.viewmodel.AiInteractionUiState
 fun DrugsExplorerScreen(
     query: String,
     selectedCategory: DrugCategory,
+    onlyHighRisk: Boolean,
+    highRiskCount: Int,
     drugs: List<DrugInfo>,
     bookmarkedIds: Set<String>,
     onQueryChange: (String) -> Unit,
     onSelectCategory: (DrugCategory) -> Unit,
+    onToggleHighRisk: () -> Unit,
     onDrugClick: (DrugInfo) -> Unit,
     onToggleBookmark: (DrugInfo, Boolean) -> Unit,
     onOpenInteractionChecker: () -> Unit,
@@ -108,6 +111,26 @@ fun DrugsExplorerScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(vertical = 2.dp)
         ) {
+            item {
+                FilterChip(
+                    selected = onlyHighRisk,
+                    onClick = onToggleHighRisk,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.WarningAmber,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    label = { Text("حساس و پرخطر ($highRiskCount)") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.tertiary
+                    ),
+                    modifier = Modifier.testTag("high_risk_filter_chip")
+                )
+            }
             items(DrugCategory.entries) { category ->
                 FilterChip(
                     selected = category == selectedCategory,
@@ -212,6 +235,7 @@ private fun InteractionCheckerLaunchCard(onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DrugListCard(
     drug: DrugInfo,
@@ -226,7 +250,14 @@ private fun DrugListCard(
             .clickable(onClick = onClick),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (drug.isHighRisk) {
+                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
+        ),
         tonalElevation = 1.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -242,9 +273,9 @@ private fun DrugListCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         LatinScientificBadge(latinText = drug.latinName)
                         Surface(
@@ -257,6 +288,31 @@ private fun DrugListCard(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
+                        }
+                        if (drug.isHighRisk) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.testTag("high_risk_badge_${drug.id}")
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.WarningAmber,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.tertiary,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = "زیر نظر پزشک",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -394,6 +450,24 @@ fun DrugDetailScreen(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text("بررسی تداخل")
+            }
+        }
+
+        if (drug.isHighRisk) {
+            SectionDetailCard(
+                title = "داروی حساس و پرخطر — مصرف فقط زیر نظر پزشک",
+                icon = Icons.Outlined.WarningAmber,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.78f),
+                accentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                borderColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
+            ) {
+                Text(
+                    text = drug.highRiskReasonFa
+                        ?: "این دارو حساس است و باید تنها با تجویز و پایش مستقیم پزشک مصرف شود.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.testTag("drug_detail_high_risk_banner")
+                )
             }
         }
 

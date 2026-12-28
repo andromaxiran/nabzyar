@@ -54,7 +54,9 @@ data class DrugInfo(
     val seriousSideEffects: List<String>,
     val contraindicationsFa: String,
     val pregnancyCategoryFa: String,
-    val keyInteractionsFa: List<String>
+    val keyInteractionsFa: List<String>,
+    val isHighRisk: Boolean = false,
+    val highRiskReasonFa: String? = null
 )
 
 enum class InteractionSeverity(val labelFa: String) {
